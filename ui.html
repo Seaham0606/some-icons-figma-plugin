@@ -881,6 +881,9 @@
       const elStyleFilledIcon = document.getElementById("style-filled-icon");
       const elStyleColorButton = document.getElementById("style-color-button");
       const elStyleColorIcon = document.getElementById("style-color-icon");
+      // Colour icons are built but hidden for now; flip to true to ship them.
+      const SHOW_COLOR_STYLE = false;
+      if (!SHOW_COLOR_STYLE) elStyleColorButton.remove();
       const elCategoryButton = document.getElementById("category-button");
       const elCategoryText = document.getElementById("category-text");
       const elCategoryIcon = document.getElementById("category-icon");
@@ -1013,7 +1016,7 @@
         loadUIIcon(categoryIcon, 'style-filled-icon', 'filled');
         // Not every category has colour icons; fall back to one that does
         const hasColor = ICONS.find((i) => i.id === categoryIcon)?.files?.color;
-        loadUIIcon(hasColor ? categoryIcon : 'cloud', 'style-color-icon', 'color');
+        if (SHOW_COLOR_STYLE) loadUIIcon(hasColor ? categoryIcon : 'cloud', 'style-color-icon', 'color');
       }
 
       function updateSizeDisplay() {
@@ -1056,7 +1059,7 @@
         // Update active state in segmented buttons
         elStyleOutlineButton.classList.toggle('active', currentStyle === 'outline');
         elStyleFilledButton.classList.toggle('active', currentStyle === 'filled');
-        elStyleColorButton.classList.toggle('active', currentStyle === 'color');
+        elStyleColorButton.isConnected && elStyleColorButton.classList.toggle('active', currentStyle === 'color');
       }
 
       function selectStyle(style) {
