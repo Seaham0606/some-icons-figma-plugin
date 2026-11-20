@@ -33,17 +33,10 @@ type CheckSelectionMessage = {
 
 type UIMessage = InsertMessage | ReplaceMessage | OpenExternalMessage | CheckSelectionMessage;
 
-function traverse(node: SceneNode, fn: (n: SceneNode) => void) {
-  fn(node);
-  if ("children" in node) {
-    for (const c of node.children) traverse(c as SceneNode, fn);
-  }
-}
-
 function canResize(
   node: SceneNode
 ): node is SceneNode & { resize: (w: number, h: number) => void } {
-  return typeof (node as any).resize === "function";
+  return "resize" in node && typeof node.resize === "function";
 }
 
 function scaleToSize(node: SceneNode, target: number) {
@@ -80,7 +73,6 @@ function placeNearViewportCenter(node: SceneNode) {
 function isIconInstance(node: SceneNode): boolean {
   // Check if it's a Frame or Group (typical structure from createNodeFromSvg)
   if (node.type !== "FRAME" && node.type !== "GROUP") {
-    console.log("Node is not FRAME or GROUP, type:", node.type);
     return false;
   }
 
@@ -91,23 +83,19 @@ function isIconInstance(node: SceneNode): boolean {
       (child) => child.type === "VECTOR" || child.type === "BOOLEAN_OPERATION"
     );
     if (!hasVectorChildren) {
-      console.log("Node has no vector children");
       return false;
     }
   } else {
     // No children means it's not an icon
-    console.log("Node has no children");
     return false;
   }
 
   // Node name should not be empty (icons are named with their icon ID)
   const name = node.name.trim();
   if (name.length === 0) {
-    console.log("Node name is empty");
     return false;
   }
 
-  console.log("Node passed icon instance check:", name);
   return true;
 }
 
@@ -123,18 +111,14 @@ function getIconNameFromNode(node: SceneNode): string | null {
 function checkSelectionAndNotify() {
   try {
     const selection = figma.currentPage.selection;
-    console.log("Checking selection, count:", selection.length);
     
     if (selection.length === 1) {
       const selectedNode = selection[0];
-      console.log("Selected node type:", selectedNode.type, "name:", selectedNode.name);
       
       const iconName = getIconNameFromNode(selectedNode);
-      console.log("Detected icon name:", iconName);
       
       if (iconName) {
         // Send icon name to UI so it can scroll to it
-        console.log("Sending ICON_SELECTED message with icon:", iconName);
         figma.ui.postMessage({
           type: "ICON_SELECTED",
           payload: {
@@ -147,7 +131,6 @@ function checkSelectionAndNotify() {
     }
     
     // No valid icon selected
-    console.log("No valid icon selected, sending null");
     figma.ui.postMessage({
       type: "ICON_SELECTED",
       payload: {
@@ -169,8 +152,6 @@ function checkSelectionAndNotify() {
 }
 
 figma.ui.onmessage = async (msg: UIMessage) => {
-  // Debug: log received messages (remove in production if needed)
-  console.log("Plugin received message:", msg.type);
   
   if (msg.type === "INSERT_ICON") {
     const { name, svg, size } = msg.payload;
@@ -201,15 +182,12 @@ figma.ui.onmessage = async (msg: UIMessage) => {
     // Use async function since we need getNodeByIdAsync for dynamic-page access
     (async () => {
       try {
-        console.log("REPLACE_ICON received:", { name, nodeId, size });
         
         // Find the node to replace - must use async version for dynamic-page
         const nodeToReplace = await figma.getNodeByIdAsync(nodeId);
-        console.log("Node found:", nodeToReplace ? nodeToReplace.type : "null");
         
         // Check if it's a SceneNode and is an icon instance
         if (!nodeToReplace || nodeToReplace.type === "DOCUMENT" || nodeToReplace.type === "PAGE") {
-          console.log("Node not found or invalid type, falling back to insert");
           // Fallback to insert if node not found or invalid type
           const created = figma.createNodeFromSvg(svg);
           created.name = name;
@@ -226,7 +204,6 @@ figma.ui.onmessage = async (msg: UIMessage) => {
         const sceneNode = nodeToReplace as SceneNode;
         
         if (!isIconInstance(sceneNode)) {
-          console.log("Node is not an icon instance, falling back to insert");
           // Fallback to insert if not an icon instance
           const created = figma.createNodeFromSvg(svg);
           created.name = name;
@@ -240,14 +217,11 @@ figma.ui.onmessage = async (msg: UIMessage) => {
           return;
         }
 
-        console.log("Replacing icon at position:", sceneNode.x, sceneNode.y);
 
         // Get position and parent before replacing
         const parent = sceneNode.parent;
         const x = sceneNode.x;
         const y = sceneNode.y;
-        const width = sceneNode.width;
-        const height = sceneNode.height;
 
         // Create new icon
         const created = figma.createNodeFromSvg(svg);
@@ -262,7 +236,6 @@ figma.ui.onmessage = async (msg: UIMessage) => {
         if (parent && "children" in parent) {
           // Find the index of the old node
           const index = parent.children.indexOf(sceneNode);
-          console.log("Old node index in parent:", index);
           if (index >= 0) {
             // Insert at the same position
             parent.insertChild(index, created);
@@ -277,7 +250,6 @@ figma.ui.onmessage = async (msg: UIMessage) => {
 
         // Remove old node
         sceneNode.remove();
-        console.log("Icon replaced successfully, new node ID:", created.id);
 
         // Select new node (but don't change viewport - keep user's current view)
         figma.currentPage.selection = [created];

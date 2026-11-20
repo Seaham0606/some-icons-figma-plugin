@@ -11,6 +11,11 @@
   ],
   "ui": "ui.html",
   "networkAccess": {
-  "allowedDomains": ["https://raw.githubusercontent.com", "https://choosealicense.com"]
-}
+    "allowedDomains": [
+      "https://raw.githubusercontent.com",
+      "https://fonts.googleapis.com",
+      "https://fonts.gstatic.com"
+    ],
+    "reasoning": "raw.githubusercontent.com serves the Some Icons CDN (icon index and SVGs). fonts.googleapis.com and fonts.gstatic.com serve the Figtree UI font."
+  }
 }

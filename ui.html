@@ -844,6 +844,9 @@
               <button type="button" class="segment-button" id="style-filled-button" data-value="filled">
                 <div class="style-segment-icon" id="style-filled-icon"></div>
               </button>
+              <button type="button" class="segment-button" id="style-color-button" data-value="color" aria-label="Colour">
+                <div class="style-segment-icon" id="style-color-icon"></div>
+              </button>
             </div>
           </div>
         </div>
@@ -876,6 +879,8 @@
       const elStyleFilledButton = document.getElementById("style-filled-button");
       const elStyleOutlineIcon = document.getElementById("style-outline-icon");
       const elStyleFilledIcon = document.getElementById("style-filled-icon");
+      const elStyleColorButton = document.getElementById("style-color-button");
+      const elStyleColorIcon = document.getElementById("style-color-icon");
       const elCategoryButton = document.getElementById("category-button");
       const elCategoryText = document.getElementById("category-text");
       const elCategoryIcon = document.getElementById("category-icon");
@@ -1006,6 +1011,9 @@
         const categoryIcon = getCategoryIcon(currentCategory);
         loadUIIcon(categoryIcon, 'style-outline-icon', 'outline');
         loadUIIcon(categoryIcon, 'style-filled-icon', 'filled');
+        // Not every category has colour icons; fall back to one that does
+        const hasColor = ICONS.find((i) => i.id === categoryIcon)?.files?.color;
+        loadUIIcon(hasColor ? categoryIcon : 'cloud', 'style-color-icon', 'color');
       }
 
       function updateSizeDisplay() {
@@ -1048,6 +1056,7 @@
         // Update active state in segmented buttons
         elStyleOutlineButton.classList.toggle('active', currentStyle === 'outline');
         elStyleFilledButton.classList.toggle('active', currentStyle === 'filled');
+        elStyleColorButton.classList.toggle('active', currentStyle === 'color');
       }
 
       function selectStyle(style) {
@@ -1141,6 +1150,10 @@
         selectStyle('filled');
       });
 
+      elStyleColorButton.addEventListener('click', () => {
+        selectStyle('color');
+      });
+
       // Category button click
       elCategoryButton.addEventListener('click', () => {
         toggleCategoryList();
@@ -1208,7 +1221,7 @@
           container.innerHTML = "";
           
           // For arrow icons, category icons, size control icons, and style segment icons, use inline SVG to preserve currentColor for CSS styling
-          if (containerId.includes('arrow') || containerId.includes('category-icon') || containerId.includes('category-list-icon') || containerId.includes('size-decrease-icon') || containerId.includes('size-increase-icon') || containerId.includes('style-outline-icon') || containerId.includes('style-filled-icon')) {
+          if (containerId.includes('arrow') || containerId.includes('category-icon') || containerId.includes('category-list-icon') || containerId.includes('size-decrease-icon') || containerId.includes('size-increase-icon') || containerId.includes('style-outline-icon') || containerId.includes('style-filled-icon') || containerId.includes('style-color-icon')) {
             s = s.replace(/<svg/i, '<svg style="width: 100%; height: 100%;"');
             container.innerHTML = s;
             // Apply color via CSS - let SVG paths use currentColor naturally

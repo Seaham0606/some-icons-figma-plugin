@@ -1,7 +1,7 @@
 {
-  "name": "Some-Icons",
+  "name": "some-icons-figma-plugin",
   "version": "1.6.1",
-  "description": "Your Figma Plugin",
+  "description": "Some Icons: browse and insert icons from the Some Icons set in Figma.",
   "main": "code.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -9,11 +9,11 @@
     "lint:fix": "eslint --ext .ts,.tsx --ignore-pattern node_modules --fix .",
     "watch": "npm run build -- --watch"
   },
-  "author": "",
-  "license": "",
+  "author": "Seaham0606",
+  "license": "MIT",
   "devDependencies": {
-    "@figma/eslint-plugin-figma-plugins": "*",
-    "@figma/plugin-typings": "*",
+    "@figma/eslint-plugin-figma-plugins": "^1.0.0",
+    "@figma/plugin-typings": "^1.143.0",
     "@typescript-eslint/eslint-plugin": "^6.12.0",
     "@typescript-eslint/parser": "^6.12.0",
     "eslint": "^8.54.0",
@@ -40,5 +40,9 @@
         }
       ]
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Seaham0606/some-icons-figma-plugin.git"
   }
 }
