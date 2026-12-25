@@ -838,13 +838,13 @@
 
           <div class="style-select-wrapper">
             <div class="segmented-control" id="style-segmented-control">
-              <button type="button" class="segment-button" id="style-outline-button" data-value="outline">
-                <div class="style-segment-icon" id="style-outline-icon"></div>
+              <button type="button" class="segment-button" id="style-line-button" data-value="line" aria-label="Line" title="Line">
+                <div class="style-segment-icon" id="style-line-icon"></div>
               </button>
-              <button type="button" class="segment-button" id="style-filled-button" data-value="filled">
-                <div class="style-segment-icon" id="style-filled-icon"></div>
+              <button type="button" class="segment-button" id="style-fill-button" data-value="fill" aria-label="Fill" title="Fill">
+                <div class="style-segment-icon" id="style-fill-icon"></div>
               </button>
-              <button type="button" class="segment-button" id="style-color-button" data-value="color" aria-label="Colour">
+              <button type="button" class="segment-button" id="style-color-button" data-value="color" aria-label="Color">
                 <div class="style-segment-icon" id="style-color-icon"></div>
               </button>
             </div>
@@ -875,10 +875,10 @@
       const elSizeIncreaseButton = document.getElementById("size-increase-button");
       const elSizeDecreaseIcon = document.getElementById("size-decrease-icon");
       const elSizeIncreaseIcon = document.getElementById("size-increase-icon");
-      const elStyleOutlineButton = document.getElementById("style-outline-button");
-      const elStyleFilledButton = document.getElementById("style-filled-button");
-      const elStyleOutlineIcon = document.getElementById("style-outline-icon");
-      const elStyleFilledIcon = document.getElementById("style-filled-icon");
+      const elStyleLineButton = document.getElementById("style-line-button");
+      const elStyleFillButton = document.getElementById("style-fill-button");
+      const elStyleLineIcon = document.getElementById("style-line-icon");
+      const elStyleFillIcon = document.getElementById("style-fill-icon");
       const elStyleColorButton = document.getElementById("style-color-button");
       const elStyleColorIcon = document.getElementById("style-color-icon");
       // Colour icons are built but hidden for now; flip to true to ship them.
@@ -896,7 +896,7 @@
       
       let currentSize = 16;
       const sizeOptions = [16, 20, 24, 32, 40];
-      let currentStyle = "outline";
+      let currentStyle = "line";
       let currentCategory = "all";
       let isCategoryListOpen = false;
       let hasSelection = false;
@@ -1000,7 +1000,7 @@
           }
           
           // Load icon
-          loadUIIcon(getCategoryIcon(cat), `category-list-icon-${cat}`, 'outline');
+          loadUIIcon(getCategoryIcon(cat), `category-list-icon-${cat}`, 'line');
         });
       }
 
@@ -1012,8 +1012,8 @@
 
       function updateStyleIcons() {
         const categoryIcon = getCategoryIcon(currentCategory);
-        loadUIIcon(categoryIcon, 'style-outline-icon', 'outline');
-        loadUIIcon(categoryIcon, 'style-filled-icon', 'filled');
+        loadUIIcon(categoryIcon, 'style-line-icon', 'line');
+        loadUIIcon(categoryIcon, 'style-fill-icon', 'fill');
         // Not every category has colour icons; fall back to one that does
         const hasColor = ICONS.find((i) => i.id === categoryIcon)?.files?.color;
         if (SHOW_COLOR_STYLE) loadUIIcon(hasColor ? categoryIcon : 'cloud', 'style-color-icon', 'color');
@@ -1057,8 +1057,8 @@
 
       function updateStyleDisplay() {
         // Update active state in segmented buttons
-        elStyleOutlineButton.classList.toggle('active', currentStyle === 'outline');
-        elStyleFilledButton.classList.toggle('active', currentStyle === 'filled');
+        elStyleLineButton.classList.toggle('active', currentStyle === 'line');
+        elStyleFillButton.classList.toggle('active', currentStyle === 'fill');
         elStyleColorButton.isConnected && elStyleColorButton.classList.toggle('active', currentStyle === 'color');
       }
 
@@ -1071,14 +1071,14 @@
       function updateCategoryDisplay() {
         const label = currentCategory === 'all' ? 'All icons' : currentCategory.charAt(0).toUpperCase() + currentCategory.slice(1);
         elCategoryText.textContent = label;
-        loadUIIcon(getCategoryIcon(currentCategory), 'category-icon', 'outline');
+        loadUIIcon(getCategoryIcon(currentCategory), 'category-icon', 'line');
       }
 
       function toggleCategoryList() {
         isCategoryListOpen = !isCategoryListOpen;
         if (isCategoryListOpen) {
           elCategoryList.classList.add('open');
-          loadUIIcon('arrow-up-triangle', 'category-arrow', 'filled');
+          loadUIIcon('arrow-up-triangle', 'category-arrow', 'fill');
           hasSelection = false;
           
           // Scroll selected category into view
@@ -1094,7 +1094,7 @@
           }, 0);
         } else {
           elCategoryList.classList.remove('open');
-          loadUIIcon('arrow-down-triangle', 'category-arrow', 'filled');
+          loadUIIcon('arrow-down-triangle', 'category-arrow', 'fill');
         }
       }
 
@@ -1145,12 +1145,12 @@
       });
 
       // Style segmented button clicks
-      elStyleOutlineButton.addEventListener('click', () => {
-        selectStyle('outline');
+      elStyleLineButton.addEventListener('click', () => {
+        selectStyle('line');
       });
 
-      elStyleFilledButton.addEventListener('click', () => {
-        selectStyle('filled');
+      elStyleFillButton.addEventListener('click', () => {
+        selectStyle('fill');
       });
 
       elStyleColorButton.addEventListener('click', () => {
@@ -1209,7 +1209,7 @@
         return text;
       }
 
-      async function loadUIIcon(iconId, containerId, style = "outline") {
+      async function loadUIIcon(iconId, containerId, style = "line") {
         const icon = ICONS.find((i) => i.id === iconId);
         if (!icon || !icon.files?.[style]) return;
 
@@ -1224,7 +1224,7 @@
           container.innerHTML = "";
           
           // For arrow icons, category icons, size control icons, and style segment icons, use inline SVG to preserve currentColor for CSS styling
-          if (containerId.includes('arrow') || containerId.includes('category-icon') || containerId.includes('category-list-icon') || containerId.includes('size-decrease-icon') || containerId.includes('size-increase-icon') || containerId.includes('style-outline-icon') || containerId.includes('style-filled-icon') || containerId.includes('style-color-icon')) {
+          if (containerId.includes('arrow') || containerId.includes('category-icon') || containerId.includes('category-list-icon') || containerId.includes('size-decrease-icon') || containerId.includes('size-increase-icon') || containerId.includes('style-line-icon') || containerId.includes('style-fill-icon') || containerId.includes('style-color-icon')) {
             s = s.replace(/<svg/i, '<svg style="width: 100%; height: 100%;"');
             container.innerHTML = s;
             // Apply color via CSS - let SVG paths use currentColor naturally
@@ -1251,11 +1251,11 @@
       }
 
       async function loadUIIcons() {
-        await loadUIIcon("search", "search-icon", "outline");
-        await loadUIIcon("minus", "size-decrease-icon", "outline");
-        await loadUIIcon("plus", "size-increase-icon", "outline");
-        await loadUIIcon("arrow-down-triangle", "category-arrow", "filled");
-        await loadUIIcon(getCategoryIcon(currentCategory), "category-icon", "outline");
+        await loadUIIcon("search", "search-icon", "line");
+        await loadUIIcon("minus", "size-decrease-icon", "line");
+        await loadUIIcon("plus", "size-increase-icon", "line");
+        await loadUIIcon("arrow-down-triangle", "category-arrow", "fill");
+        await loadUIIcon(getCategoryIcon(currentCategory), "category-icon", "line");
         updateStyleIcons();
       }
 

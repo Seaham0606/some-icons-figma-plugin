@@ -1,10 +1,11 @@
 {
   "name": "some-icons-figma-plugin",
-  "version": "1.6.1",
+  "version": "2.0.0",
   "description": "Some Icons: browse and insert icons from the Some Icons set in Figma.",
   "main": "code.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "check:names": "node check-names.mjs",
     "lint": "eslint --ext .ts,.tsx --ignore-pattern node_modules .",
     "lint:fix": "eslint --ext .ts,.tsx --ignore-pattern node_modules --fix .",
     "watch": "npm run build -- --watch"
